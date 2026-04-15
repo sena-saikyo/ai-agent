@@ -18,7 +18,7 @@ from config import (
     SCOPES,
     TIMEZONE,
     TOKEN_FILE,
-    validate_required_settings,
+    validate_google_settings,
 )
 
 
@@ -28,7 +28,7 @@ class CalendarApiError(Exception):
 
 def get_calendar_service() -> Resource:
     """OAuth認証を実行して Google Calendar の service を返す。"""
-    validate_required_settings()
+    validate_google_settings()
 
     creds: Credentials | None = None
 
@@ -149,11 +149,16 @@ def _extract_hhmm(rfc3339: str) -> str:
         return "--:--"
 
 
+def _today_in_config_timezone() -> date:
+    """設定タイムゾーン基準の今日を返す。"""
+    return datetime.now(ZoneInfo(TIMEZONE)).date()
+
+
 def get_events_for_today() -> list[dict[str, str]]:
     """今日の予定一覧を返す。"""
-    return get_events_for_date(date.today())
+    return get_events_for_date(_today_in_config_timezone())
 
 
 def get_events_for_tomorrow() -> list[dict[str, str]]:
     """明日の予定一覧を返す。"""
-    return get_events_for_date(date.today() + timedelta(days=1))
+    return get_events_for_date(_today_in_config_timezone() + timedelta(days=1))

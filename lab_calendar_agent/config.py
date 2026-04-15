@@ -25,14 +25,29 @@ TOKEN_FILE = BASE_DIR / "token.json"
 SCOPES = ["https://www.googleapis.com/auth/calendar"]
 
 
+def _raise_missing(var_names: list[str]) -> None:
+    joined = ", ".join(var_names)
+    raise ValueError(f"必須環境変数が不足しています: {joined}")
+
+
+def validate_openai_settings() -> None:
+    """OpenAI API を利用するために必要な設定値をチェックする。"""
+    if not OPENAI_API_KEY:
+        _raise_missing(["OPENAI_API_KEY"])
+
+
+def validate_google_settings() -> None:
+    """Google Calendar API を利用するために必要な設定値をチェックする。"""
+    if not GOOGLE_CLIENT_SECRET_FILE:
+        _raise_missing(["GOOGLE_CLIENT_SECRET_FILE"])
+
+
 def validate_required_settings() -> None:
-    """最低限必要な設定値があるかをチェックする。"""
+    """後方互換用。OpenAI/Google の必須設定を両方チェックする。"""
     missing = []
     if not OPENAI_API_KEY:
         missing.append("OPENAI_API_KEY")
     if not GOOGLE_CLIENT_SECRET_FILE:
         missing.append("GOOGLE_CLIENT_SECRET_FILE")
-
     if missing:
-        joined = ", ".join(missing)
-        raise ValueError(f"必須環境変数が不足しています: {joined}")
+        _raise_missing(missing)

@@ -7,7 +7,7 @@ from datetime import datetime
 
 from openai import OpenAI
 
-from config import OPENAI_API_KEY, validate_required_settings
+from config import OPENAI_API_KEY, validate_openai_settings
 
 
 SYSTEM_PROMPT = """
@@ -30,7 +30,7 @@ class EventParseError(Exception):
 
 def parse_natural_language_to_event(text: str) -> dict:
     """日本語の自然文からイベント情報dictを生成する。"""
-    validate_required_settings()
+    validate_openai_settings()
 
     if not text.strip():
         raise EventParseError("予定文が空です。予定内容を入力してください。")
